@@ -184,13 +184,3 @@ B.Tech CSE | Full-Stack Developer
 Lovely Professional University
 
 ⭐ If you like this project, consider giving it a star!
-
-
----
-
-### ✅ What you do now
-1. Open `README.md`
-2. **Select all → Delete**
-3. **Paste this**
-4. Click **Preview** (everything will render)
-5. **Commit changes**

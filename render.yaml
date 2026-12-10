@@ -17,7 +17,9 @@ services:
         sync: false
       - key: CLIENT_URL
         sync: false
-      - key: ADMIN_CREATION_SECRET
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: SENDER_EMAIL
         sync: false
       - key: RENDER
         value: "true"
