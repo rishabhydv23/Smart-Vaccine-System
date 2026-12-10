@@ -79,57 +79,30 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'User with this government ID already exists' });
     }
 
-    // Check if there's already a pending registration for this email
-    const TempRegistration = require('../models/TempRegistration');
-    const existingTempReg = await TempRegistration.findOne({ email: normalizedEmail });
-    if (existingTempReg) {
-      return res.status(400).json({ 
-        message: 'Registration already in progress for this email. Please verify your OTP.',
-        suggestion: 'Check your email for the verification code'
-      });
-    }
-
-    // Generate OTP for email verification
-    const { generateOTP } = require('../utils/otpService');
-    const { sendOTPEmail } = require('../utils/emailService');
-    
-    const otp = generateOTP();
-    console.log(`Generated OTP for new registration ${sanitizeEmailForLogging(normalizedEmail)}:`, otp);
-    
-    // Store temporary registration data
-    const otpExpires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-    
-    const tempReg = await TempRegistration.create({
+    // Create user directly (no OTP email verification required)
+    const user = await User.create({
       name,
       email: normalizedEmail,
       password,
       governmentId,
       role: role || 'user',
-      otp,
-      otpExpires
+      isEmailVerified: true
     });
-    
-    console.log('✅ Temporary registration created for:', normalizedEmail);
-    
-    // Send OTP via email
-    const emailSent = await sendOTPEmail(normalizedEmail, otp);
-    
-    if (!emailSent) {
-      // Clean up the temporary registration if email couldn't be sent
-      await TempRegistration.deleteOne({ _id: tempReg._id });
-      console.warn(`Failed to send verification email to ${normalizedEmail}`);
-      return res.status(500).json({
-        message: 'Failed to send verification email. Please try again later.'
-      });
-    }
+
+    const token = generateToken(user._id, user.role);
 
     res.status(201).json({
-      message: 'Registration initiated successfully! Please check your email for verification OTP.',
-      email: normalizedEmail,
-      requiresVerification: true
+      message: 'Account created successfully!',
+      user: {
+        _id: user._id,
+        name: user.name,
+        email: user.email,
+        role: user.role
+      },
+      token
     });
   } catch (err) {
-    console.error('❌ Registration initiation error:', err);
+    console.error('❌ Registration error:', err);
     if (err.code === 11000) {
       // Duplicate key error
       return res.status(400).json({ message: 'User with this email or government ID already exists' });
@@ -234,14 +207,6 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
     
-    // Check if email is verified
-    if (!user.isEmailVerified) {
-      return res.status(401).json({ 
-        message: 'Please verify your email address before logging in',
-        requiresVerification: true
-      });
-    }
-
     const token = generateToken(user._id, user.role);
     console.log('🎉 Token generated for user:', user.email);
 

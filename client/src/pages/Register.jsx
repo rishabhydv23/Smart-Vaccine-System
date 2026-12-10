@@ -3,14 +3,12 @@ import api from "../api/axios";
 import { useNavigate } from "react-router-dom";
 import React from "react";
 import { FiUser, FiMail, FiLock, FiCreditCard, FiArrowLeft } from "react-icons/fi";
-import EmailVerification from "../components/EmailVerification";
 
 const Register = () => {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "", governmentId: "" });
   const [alert, setAlert] = useState("");
   const [loading, setLoading] = useState(false);
-  const [showVerification, setShowVerification] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -20,16 +18,9 @@ const Register = () => {
     e.preventDefault();
     setLoading(true);
     try {
-      const response = await api.post("/auth/register", form);
-      
-      // Check if email verification is required based on new response structure
-      if (response.data.requiresVerification === true) {
-        // Show email verification component
-        setShowVerification(true);
-      } else {
-        setAlert("Account Created Successfully!");
-        setTimeout(() => navigate("/login"), 1500);
-      }
+      await api.post("/auth/register", form);
+      setAlert("Account Created Successfully!");
+      setTimeout(() => navigate("/login"), 1500);
     } catch (err) {
       let errorMsg = "Something went wrong";
       if (err.response?.status === 503) {
@@ -44,25 +35,6 @@ const Register = () => {
   };
 
   return (
-    <>
-      {showVerification ? (
-        <EmailVerification 
-          email={form.email}
-          onComplete={(result) => {
-            // Handle successful verification
-            if (result && result.message) {
-              setAlert(result.message);
-            } else {
-              setAlert("Email verified successfully! Please log in to continue.");
-            }
-            setTimeout(() => navigate("/login"), 1500);
-          }}
-          onCancel={() => {
-            setShowVerification(false);
-            setAlert("Please verify your email to complete registration.");
-          }}
-        />
-      ) : (
         <div className="min-h-screen flex justify-center items-center p-4
         bg-gradient-to-br from-teal-600 via-blue-600 to-cyan-500">
 
@@ -233,8 +205,6 @@ const Register = () => {
             </div>
           </div>
         </div>
-      )}
-    </>
   );
 };
 
