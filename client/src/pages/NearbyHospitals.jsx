@@ -149,32 +149,33 @@ const NearbyHospitals = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-slate-50 py-8">
       <Toaster position="top-right" />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Nearby Hospitals</h1>
-          <p className="text-gray-600">Find vaccination centers and healthcare facilities near you</p>
-        </motion.div>
-
-        {/* Location Button */}
-        <div className="mb-6 text-center">
-          <button
-            onClick={getUserLocation}
-            disabled={loading}
-            className="inline-flex items-center space-x-2 bg-teal-500 text-white px-6 py-3 rounded-lg hover:bg-teal-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed"
-          >
-            <FiMapPin className="w-5 h-5" />
-            <span>{loading ? 'Getting Location...' : 'Use My Location'}</span>
-          </button>
-          {locationPermission && (
-            <p className="text-sm text-green-600 mt-2">✓ Location access granted</p>
-          )}
+        {/* Header Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 mb-6 border-b border-slate-200">
+          <div>
+            <h1 className="font-display text-2xl font-bold text-slate-900">Nearby Hospitals</h1>
+            <p className="text-sm text-slate-500 mt-1">
+              Locate verified vaccination centers and open driving directions.
+            </p>
+          </div>
+          <div className="flex items-center gap-3">
+            {locationPermission && (
+              <span className="text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md">
+                Location active
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={getUserLocation}
+              disabled={loading}
+              className="inline-flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors disabled:bg-slate-300 disabled:cursor-not-allowed"
+            >
+              <FiMapPin className="w-4 h-4" />
+              <span>{loading ? 'Getting location...' : 'Use my location'}</span>
+            </button>
+          </div>
         </div>
 
         {/* Hospitals Grid */}

@@ -146,22 +146,24 @@ const MyAppointments = () => {
 
         {/* Login Prompt if not authenticated */}
         {needsAuth ? (
-          <div className="text-center py-16 bg-white rounded-xl shadow-lg border border-gray-200">
-            <div className="inline-flex items-center justify-center w-24 h-24 bg-gradient-to-r from-teal-400 to-blue-500 rounded-full mb-6 shadow-lg">
-              <FiCalendar className="w-12 h-12 text-white" />
+          <div className="text-center py-14 bg-white rounded-lg shadow-sm border border-slate-200 px-6">
+            <div className="inline-flex items-center justify-center w-12 h-12 bg-teal-50 text-teal-700 rounded-lg mb-4">
+              <FiCalendar className="w-6 h-6" />
             </div>
-            <h3 className="text-3xl font-bold text-gray-900 mb-3">Your Appointments</h3>
-            <p className="text-gray-600 max-w-md mx-auto mb-6">
+            <h3 className="font-display text-xl font-bold text-slate-900 mb-2">Your Appointments</h3>
+            <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
               Sign in to view and manage your vaccination and consultation appointments.
             </p>
-            <div className="flex items-center justify-center space-x-3">
+            <div className="flex items-center justify-center gap-3">
               <button
                 onClick={() => navigate(`/login?next=${encodeURIComponent('/appointments')}`)}
-                className="px-8 py-3 bg-gradient-to-r from-teal-500 to-blue-500 text-white font-semibold rounded-lg shadow-lg hover:scale-[1.02] transition-transform"
+                className="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-md transition-colors"
               >
                 Sign in to view appointments
               </button>
-              <Link to="/register" className="px-6 py-3 border border-teal-500 text-teal-600 rounded-lg font-medium">Create account</Link>
+              <Link to="/register" className="px-5 py-2.5 border border-slate-300 text-slate-700 hover:bg-slate-50 rounded-md text-sm font-medium transition-colors">
+                Create account
+              </Link>
             </div>
           </div>
         ) : (
@@ -177,12 +179,9 @@ const MyAppointments = () => {
                   </div>
                 ) : (
                   appointments.map((appointment, index) => (
-                    <motion.div
+                    <div
                       key={appointment._id}
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.1 }}
-                      className="bg-white rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow"
+                      className="bg-white border border-slate-200 rounded-lg shadow-sm p-5 hover:border-slate-300 transition-colors"
                     >
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
@@ -233,7 +232,7 @@ const MyAppointments = () => {
                           ) : null}
                         </div>
                       </div>
-                    </motion.div>
+                    </div>
                   ))
                 )}
               </div>

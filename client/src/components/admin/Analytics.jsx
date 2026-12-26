@@ -75,45 +75,47 @@ const Analytics = () => {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="bg-white/90 backdrop-blur-lg rounded-2xl shadow-xl p-4 lg:p-6 border border-white/30">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h2 className="text-2xl lg:text-3xl font-bold text-gray-800 flex items-center gap-3">
-              <FiBarChart2 className="text-purple-600" />
-              Analytics Dashboard
-            </h2>
-            <p className="text-gray-600 mt-1">Comprehensive overview of your vaccine management system</p>
-          </div>
-          <button 
-            onClick={() => window.location.reload()}
-            className="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-4 py-2 rounded-lg font-medium shadow-md hover:shadow-lg transition-all flex items-center gap-2"
-          >
-            <FiRefreshCw className="text-sm" />
-            Refresh Data
-          </button>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+        <div>
+          <h2 className="font-display text-xl font-bold text-slate-900 flex items-center gap-2">
+            <FiBarChart2 className="text-teal-700 w-5 h-5" />
+            <span>Analytics Overview</span>
+          </h2>
+          <p className="text-sm text-slate-500 mt-0.5">
+            Live vaccination distribution, stock levels, and appointment status
+          </p>
         </div>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="inline-flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 rounded-md text-sm font-medium transition-colors"
+        >
+          <FiRefreshCw className="w-4 h-4" />
+          <span>Refresh data</span>
+        </button>
       </div>
+
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl p-5 text-white shadow-lg">
-          <h3 className="text-sm font-medium opacity-90">Total Users</h3>
-          <p className="text-3xl font-bold mt-2">{analytics.totalUsers}</p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">Total Users</h3>
+          <p className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">{analytics.totalUsers}</p>
         </div>
-        
-        <div className="bg-gradient-to-r from-green-500 to-green-600 rounded-xl p-5 text-white shadow-lg">
-          <h3 className="text-sm font-medium opacity-90">Upcoming Appointments</h3>
-          <p className="text-3xl font-bold mt-2">{analytics.upcomingAppointments.length}</p>
+
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">Upcoming Appointments</h3>
+          <p className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">{analytics.upcomingAppointments.length}</p>
         </div>
-        
-        <div className="bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl p-5 text-white shadow-lg">
-          <h3 className="text-sm font-medium opacity-90">Vaccine Types</h3>
-          <p className="text-3xl font-bold mt-2">{analytics.vaccines.length}</p>
+
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">Vaccine Types</h3>
+          <p className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">{analytics.vaccines.length}</p>
         </div>
-        
-        <div className="bg-gradient-to-r from-orange-500 to-orange-600 rounded-xl p-5 text-white shadow-lg">
-          <h3 className="text-sm font-medium opacity-90">Administered Vaccinations</h3>
-          <p className="text-3xl font-bold mt-2">
-            {analytics.vaccinationStats && Array.isArray(analytics.vaccinationStats) 
+
+        <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
+          <h3 className="text-xs font-medium uppercase tracking-wider text-slate-500">Administered</h3>
+          <p className="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">
+            {analytics.vaccinationStats && Array.isArray(analytics.vaccinationStats)
               ? analytics.vaccinationStats.reduce((sum, stat) => sum + stat.count, 0)
               : 0}
           </p>

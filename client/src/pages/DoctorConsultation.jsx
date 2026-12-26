@@ -220,17 +220,15 @@ const DoctorConsultation = () => {
               transition={{ delay: index * 0.1 }}
               className="bg-white rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow"
             >
-              <div className="p-6">
-                <div className="flex items-center space-x-4 mb-4">
-                  <img
-                    src={doctor.avatar}
-                    alt={doctor.name}
-                    className="w-16 h-16 rounded-full object-cover"
-                  />
+              <div className="p-5">
+                <div className="flex items-center gap-3.5 mb-4">
+                  <div className="w-12 h-12 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-display font-bold text-sm flex items-center justify-center shrink-0">
+                    {doctor.name.split(' ').slice(0, 2).map((n) => n[0]).join('')}
+                  </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-gray-900">{doctor.name}</h3>
-                    <p className="text-sm text-gray-600">{doctor.specialization}</p>
-                    <p className="text-xs text-gray-500">{doctor.experience} years experience</p>
+                    <h3 className="font-display text-base font-semibold text-slate-900">{doctor.name}</h3>
+                    <p className="text-xs text-slate-600">{doctor.specialization}</p>
+                    <p className="text-xs text-slate-400 tabular-nums">{doctor.experience} years experience</p>
                   </div>
                 </div>
 

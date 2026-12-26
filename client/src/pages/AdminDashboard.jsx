@@ -7,17 +7,64 @@ import HospitalManager from "../components/admin/HospitalManager";
 import Analytics from "../components/admin/Analytics";
 import { useState, useEffect } from "react";
 import React from "react";
-import { FiLogOut, FiUser, FiActivity, FiCalendar, FiHome, FiMenu, FiX, FiShield, FiBarChart2, FiArrowRight, FiTrendingUp, FiUsers, FiCheckCircle, FiMapPin, FiSearch, FiBell, FiSettings, FiChevronDown } from "react-icons/fi";
-import { motion, AnimatePresence } from 'framer-motion';
-import api from '../api/axios';
+import {
+  FiLogOut,
+  FiActivity,
+  FiCalendar,
+  FiHome,
+  FiMenu,
+  FiX,
+  FiShield,
+  FiBarChart2,
+  FiArrowRight,
+  FiUsers,
+  FiCheckCircle,
+  FiMapPin,
+} from "react-icons/fi";
+import api from "../api/axios";
+
+const NAV_ITEMS = [
+  { id: "home", label: "Overview", icon: FiHome },
+  { id: "analytics", label: "Analytics", icon: FiBarChart2 },
+  { id: "vaccines", label: "Vaccines", icon: FiActivity },
+  { id: "appointments", label: "Appointments", icon: FiCalendar },
+  { id: "doctor-consultations", label: "Consultations", icon: FiUsers },
+  { id: "hospitals", label: "Hospitals", icon: FiMapPin },
+];
+
+const TAB_META = {
+  home: {
+    title: "System Overview",
+    subtitle: "Monitor key operational metrics and manage immunization workflows.",
+  },
+  analytics: {
+    title: "Analytics",
+    subtitle: "Vaccination distribution, stock levels, and appointment status breakdown.",
+  },
+  vaccines: {
+    title: "Vaccine Inventory",
+    subtitle: "Add, update, and remove available vaccine stock by location.",
+  },
+  appointments: {
+    title: "Appointments",
+    subtitle: "Review, approve, or reject patient vaccination bookings.",
+  },
+  "doctor-consultations": {
+    title: "Doctor Consultations",
+    subtitle: "Manage scheduled patient chat and video consultations.",
+  },
+  hospitals: {
+    title: "Hospitals & Centers",
+    subtitle: "Manage registered vaccination centers and coordinates.",
+  },
+};
+
 const AdminDashboard = () => {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState("home");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [stats, setStats] = useState({
     totalUsers: 0,
     totalAppointments: 0,
@@ -28,15 +75,16 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchDashboardStats = async () => {
       try {
-        const { data } = await api.get('/appointments/analytics');
+        const { data } = await api.get("/appointments/analytics");
         setStats({
           totalUsers: data.totalUsers || 0,
           totalAppointments: data.upcomingAppointments?.length || 0,
           totalVaccines: data.vaccines?.length || 0,
-          pendingAppointments: data.statusCounts?.find(s => s._id === 'pending')?.count || 0,
+          pendingAppointments:
+            data.statusCounts?.find((s) => s._id === "pending")?.count || 0,
         });
       } catch (error) {
-        console.error('Failed to fetch dashboard stats:', error);
+        console.error("Failed to fetch dashboard stats:", error);
       } finally {
         setLoading(false);
       }
@@ -45,514 +93,332 @@ const AdminDashboard = () => {
     fetchDashboardStats();
   }, []);
 
-  // restrict non-admin access
   if (user?.role !== "admin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-red-50 via-pink-50 to-purple-50 flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5 }}
-          className="bg-white rounded-3xl shadow-2xl p-8 max-w-md text-center border border-red-100"
-        >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="bg-red-100 w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center"
-          >
-            <svg className="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-          </motion.div>
-          <h2 className="text-3xl font-bold text-gray-800 mb-3">🚫 Access Denied</h2>
-          <p className="text-gray-600 mb-6 leading-relaxed">You are not authorized to view this page. Admin privileges are required.</p>
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="bg-white border border-slate-200 rounded-lg shadow-sm p-8 max-w-md w-full text-center">
+          <div className="w-12 h-12 rounded-lg bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-4">
+            <FiShield className="w-6 h-6" />
+          </div>
+          <h2 className="font-display text-xl font-bold text-slate-900 mb-2">
+            Access Denied
+          </h2>
+          <p className="text-sm text-slate-600 mb-6">
+            You do not have administrator privileges to view this console.
+          </p>
+          <button
+            type="button"
             onClick={() => navigate("/")}
-            className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5"
+            className="px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-md transition-colors"
           >
-            Go Back to Dashboard
-          </motion.button>
-        </motion.div>
+            Return to Portal
+          </button>
+        </div>
       </div>
     );
   }
 
+  const currentMeta = TAB_META[tab] || TAB_META.home;
+
+  const renderSidebarLinks = (closeOnSelect = false) =>
+    NAV_ITEMS.map((item) => {
+      const Icon = item.icon;
+      const isActive = tab === item.id;
+      return (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => {
+            setTab(item.id);
+            if (closeOnSelect) setSidebarOpen(false);
+          }}
+          className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+            isActive
+              ? "bg-teal-600/15 text-teal-400"
+              : "text-slate-300 hover:text-white hover:bg-slate-800"
+          }`}
+        >
+          <span className="flex items-center gap-2.5">
+            <Icon className="w-4 h-4 shrink-0" />
+            <span>{item.label}</span>
+          </span>
+          {item.id === "appointments" && stats.pendingAppointments > 0 && (
+            <span className="bg-amber-500 text-slate-950 text-[11px] font-semibold px-1.5 py-0.5 rounded tabular-nums">
+              {stats.pendingAppointments > 99 ? "99+" : stats.pendingAppointments}
+            </span>
+          )}
+        </button>
+      );
+    });
+
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation Bar */}
-      <nav className="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-14 items-center">
-            {/* Logo and Title */}
-            <div className="flex items-center space-x-3">
-              <motion.div
-                whileHover={{ scale: 1.1 }}
-                className="w-8 h-8 bg-gradient-to-r from-purple-600 to-indigo-600 rounded-lg flex items-center justify-center"
-              >
-                <FiShield className="text-white text-sm" />
-              </motion.div>
-              <div>
-                <span className="text-lg font-bold text-gray-900">Admin Panel</span>
-              </div>
-            </div>
-
-            {/* Desktop Menu Items - More Compact */}
-            <div className="hidden lg:flex items-center space-x-1">
-              {[
-                { id: 'home', label: 'Dashboard', icon: FiHome },
-                { id: 'analytics', label: 'Analytics', icon: FiBarChart2 },
-                { id: 'vaccines', label: 'Vaccines', icon: FiActivity },
-                { id: 'appointments', label: 'Appointments', icon: FiCalendar },
-                { id: 'doctor-consultations', label: 'Consultations', icon: FiUsers },
-                { id: 'hospitals', label: 'Hospitals', icon: FiMapPin }
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <motion.button
-                    key={item.id}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    onClick={() => setTab(item.id)}
-                    className={`flex items-center space-x-1.5 px-3 py-1.5 text-sm font-medium rounded-md transition-all duration-200 ${
-                      tab === item.id
-                        ? 'bg-purple-100 text-purple-700'
-                        : 'text-gray-600 hover:text-purple-600 hover:bg-gray-100'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                    {item.id === 'appointments' && stats.pendingAppointments > 0 && (
-                      <span className="bg-red-500 text-white text-xs px-1.5 py-0.5 rounded-full ml-1">
-                        {stats.pendingAppointments > 99 ? '99+' : stats.pendingAppointments}
-                      </span>
-                    )}
-                  </motion.button>
-                );
-              })}
-            </div>
-
-            {/* Actions */}
-            <div className="flex items-center space-x-3">
-              {/* Mobile Menu Button */}
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="lg:hidden p-1.5 text-gray-600 hover:text-purple-600 hover:bg-gray-100 rounded-lg transition-all"
-              >
-                {sidebarOpen ? <FiX size={20} /> : <FiMenu size={20} />}
-              </motion.button>
-
-              {/* User Profile */}
-              <div className="flex items-center space-x-2">
-                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
-                  <FiUser className="w-4 h-4 text-purple-600" />
-                </div>
-                <span className="hidden sm:block text-sm font-medium text-gray-700">{user?.name}</span>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  onClick={() => {
-                    logout();
-                    setDropdownOpen(false);
-                  }}
-                  className="p-1.5 text-gray-600 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all"
-                  title="Logout"
-                >
-                  <FiLogOut className="w-4 h-4" />
-                </motion.button>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-50 flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 bg-slate-900 text-slate-200 border-r border-slate-800 shrink-0">
+        <div className="h-16 px-4 flex items-center gap-2.5 border-b border-slate-800">
+          <div className="w-7 h-7 rounded-md bg-teal-600 flex items-center justify-center text-white font-display font-bold text-xs">
+            V
+          </div>
+          <div>
+            <p className="font-display text-sm font-bold text-white leading-none">
+              VaxCare Admin
+            </p>
+            <p className="text-[11px] text-slate-400 leading-none mt-1">
+              Operations Console
+            </p>
           </div>
         </div>
 
-        {/* Mobile Menu */}
-        <AnimatePresence>
-          {sidebarOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              className="lg:hidden border-t border-gray-200 bg-white"
-            >
-              <div className="px-4 py-3 space-y-1">
-                {[
-                  { id: 'home', label: 'Dashboard', icon: FiHome },
-                  { id: 'analytics', label: 'Analytics', icon: FiBarChart2 },
-                  { id: 'vaccines', label: 'Vaccines', icon: FiActivity },
-                  { id: 'appointments', label: 'Appointments', icon: FiCalendar },
-                  { id: 'doctor-consultations', label: 'Consultations', icon: FiUsers },
-                  { id: 'hospitals', label: 'Hospitals', icon: FiMapPin }
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <motion.button
-                      key={item.id}
-                      whileHover={{ scale: 1.02 }}
-                      whileTap={{ scale: 0.98 }}
-                      onClick={() => {
-                        setTab(item.id);
-                        setSidebarOpen(false);
-                      }}
-                      className={`flex items-center justify-between w-full px-4 py-3 text-base font-medium rounded-lg transition-all ${
-                        tab === item.id
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'text-gray-700 hover:bg-gray-100 hover:text-purple-600'
-                      }`}
-                    >
-                      <div className="flex items-center space-x-3">
-                        <Icon className="w-5 h-5" />
-                        <span>{item.label}</span>
-                      </div>
-                      {item.id === 'appointments' && stats.pendingAppointments > 0 && (
-                        <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
-                          {stats.pendingAppointments}
-                        </span>
-                      )}
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </nav>
+        <nav className="flex-1 p-3 space-y-1">{renderSidebarLinks(false)}</nav>
 
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto p-4 lg:p-6">
-        {/* Breadcrumb */}
-        <div className="mb-6">
-          <nav className="flex text-sm text-gray-500">
-            <span className="flex items-center">
-              <FiHome className="mr-1" />
-              Admin Panel
-            </span>
-            <span className="mx-2">/</span>
-            <span className="text-gray-900 font-medium">
-              {tab === 'home' && 'Dashboard'}
-              {tab === 'analytics' && 'Analytics'}
-              {tab === 'vaccines' && 'Vaccine Management'}
-              {tab === 'appointments' && 'Appointment Management'}
-              {tab === 'doctor-consultations' && 'Doctor Consultations'}
-              {tab === 'hospitals' && 'Hospital Management'}
-            </span>
-          </nav>
+        <div className="p-3 border-t border-slate-800">
+          <div className="px-3 py-2 mb-2">
+            <p className="text-xs font-medium text-white truncate">{user?.name}</p>
+            <p className="text-[11px] text-slate-400 truncate">{user?.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            <FiLogOut className="w-4 h-4" />
+            <span>Sign out</span>
+          </button>
         </div>
+      </aside>
 
-        {/* Header */}
-        <motion.header
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="bg-white shadow-lg rounded-2xl p-4 lg:p-5 mb-6 border border-gray-200"
-        >
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      {/* Mobile Sidebar Drawer */}
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div
+            className="fixed inset-0 bg-slate-900/50"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="relative w-64 bg-slate-900 text-slate-200 flex flex-col z-10">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-slate-800">
+              <span className="font-display text-sm font-bold text-white">
+                VaxCare Admin
+              </span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-white"
+              >
+                <FiX className="w-5 h-5" />
+              </button>
+            </div>
+            <nav className="flex-1 p-3 space-y-1">{renderSidebarLinks(true)}</nav>
+            <div className="p-3 border-t border-slate-800">
+              <button
+                type="button"
+                onClick={logout}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800"
+              >
+                <FiLogOut className="w-4 h-4" />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Top Bar */}
+        <header className="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(true)}
+              className="lg:hidden p-1.5 rounded-md text-slate-600 hover:bg-slate-100"
+              aria-label="Open menu"
+            >
+              <FiMenu className="w-5 h-5" />
+            </button>
             <div>
-              <h2 className="text-2xl lg:text-3xl font-bold text-gray-900">
-                {tab === 'home' && '🏠 Admin Dashboard'}
-                {tab === 'analytics' && '📊 Analytics Dashboard'}
-                {tab === 'vaccines' && '💉 Manage Vaccines'}
-                {tab === 'appointments' && '📅 Manage Appointments'}
-                {tab === 'doctor-consultations' && '👨‍⚕️ Doctor Consultations'}
-                {tab === 'hospitals' && '🏥 Manage Hospitals'}
-              </h2>
-              <p className="text-gray-600 text-sm lg:text-base mt-1">
-                {tab === 'home' && 'Welcome to the admin control panel'}
-                {tab === 'analytics' && 'Comprehensive overview of your vaccine management system'}
-                {tab === 'vaccines' && 'Add, update, and manage vaccine inventory'}
-                {tab === 'appointments' && 'Approve or reject user appointments'}
-                {tab === 'doctor-consultations' && 'Manage doctor consultations'}
-                {tab === 'hospitals' && 'Add, update, and manage hospital locations'}
+              <h1 className="font-display text-lg font-bold text-slate-900 leading-tight">
+                {currentMeta.title}
+              </h1>
+              <p className="hidden sm:block text-xs text-slate-500">
+                {currentMeta.subtitle}
               </p>
             </div>
           </div>
-        </motion.header>
 
-        <div className="space-y-6">
+          <div className="flex items-center gap-3">
+            <span className="hidden sm:inline text-xs text-slate-500">
+              Signed in as <strong className="text-slate-800">{user?.name}</strong>
+            </span>
+          </div>
+        </header>
 
-        {/* Home Tab */}
-        {tab === 'home' && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="space-y-6"
-          >
-            {/* Welcome Section */}
-            <motion.section
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6 }}
-              className="bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-12 rounded-2xl relative overflow-hidden"
-            >
-              <div className="absolute inset-0 bg-black/10"></div>
-              <div className="relative px-6 lg:px-8">
-                <div className="text-center">
-                  <h1 className="text-3xl md:text-4xl font-bold mb-4">
-                    Welcome to Admin Control Center
-                  </h1>
-                  <p className="text-lg text-purple-100 mb-6 max-w-2xl mx-auto">
-                    Manage your vaccine system efficiently with comprehensive tools for analytics, inventory, and appointments.
-                  </p>
-                  <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => setTab('analytics')}
-                      className="inline-flex items-center justify-center px-6 py-3 bg-white text-purple-600 font-semibold rounded-lg hover:bg-gray-50 transition-colors shadow-lg"
-                    >
-                      View Analytics
-                      <FiArrowRight className="ml-2 w-4 h-4" />
-                    </motion.button>
-                    <motion.button
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      onClick={() => setTab('vaccines')}
-                      className="inline-flex items-center justify-center px-6 py-3 bg-purple-600 text-white font-semibold rounded-lg hover:bg-purple-700 transition-colors border-2 border-white"
-                    >
-                      Manage Vaccines
-                      <FiArrowRight className="ml-2 w-4 h-4" />
-                    </motion.button>
-                  </div>
-                </div>
-              </div>
-            </motion.section>
-
-            {/* Info Cards Section */}
-            <section className="py-8">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.2 }}
-                  className="text-center mb-12"
-                >
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4">System Overview</h2>
-                  <p className="text-gray-600 max-w-2xl mx-auto">
-                    Monitor key metrics and manage your vaccination platform effectively
-                  </p>
-                </motion.div>
-
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+          {tab === "home" && (
+            <div className="space-y-6">
+              {/* KPI Strip */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {loading ? (
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    {[1, 2, 3, 4].map((i) => (
-                      <div key={i} className="bg-white rounded-xl shadow-lg border p-6 animate-pulse">
-                        <div className="flex items-center mb-4">
-                          <div className="p-3 rounded-lg bg-gray-200 w-12 h-12"></div>
-                          <div className="h-4 bg-gray-200 rounded w-24 ml-4"></div>
-                        </div>
-                        <div className="h-8 bg-gray-200 rounded w-16 mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-20"></div>
-                      </div>
-                    ))}
-                  </div>
+                  [1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="bg-white border border-slate-200 rounded-lg p-5 animate-pulse"
+                    >
+                      <div className="h-3 bg-slate-200 rounded w-24 mb-3" />
+                      <div className="h-7 bg-slate-200 rounded w-16" />
+                    </div>
+                  ))
                 ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 0.1 }}
-                      className="bg-white rounded-xl shadow-lg border p-6 hover:shadow-xl transition-all duration-300 border-purple-200 hover:border-purple-300"
-                    >
-                      <div className="flex items-center mb-4">
-                        <motion.div
-                          whileHover={{ scale: 1.1 }}
-                          className="p-3 rounded-lg text-purple-600 bg-purple-50"
-                        >
-                          <FiUsers className="w-6 h-6" />
-                        </motion.div>
-                        <h3 className="text-lg font-semibold text-gray-900 ml-4">Total Users</h3>
+                  <>
+                    <div className="bg-white border border-slate-200 rounded-lg p-5">
+                      <div className="flex items-center justify-between text-slate-500 mb-2">
+                        <span className="text-xs font-medium uppercase tracking-wider">
+                          Total Users
+                        </span>
+                        <FiUsers className="w-4 h-4 text-slate-400" />
                       </div>
-                      <div className="text-gray-700">
-                        <p className="text-2xl font-bold text-gray-900">{stats.totalUsers}</p>
-                        <p className="text-sm text-gray-600">Registered users</p>
-                      </div>
-                    </motion.div>
+                      <p className="text-2xl font-bold text-slate-900 tabular-nums">
+                        {stats.totalUsers}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Registered patients</p>
+                    </div>
 
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 0.2 }}
-                      className="bg-white rounded-xl shadow-lg border p-6 hover:shadow-xl transition-all duration-300 border-blue-200 hover:border-blue-300"
-                    >
-                      <div className="flex items-center mb-4">
-                        <motion.div
-                          whileHover={{ scale: 1.1 }}
-                          className="p-3 rounded-lg text-blue-600 bg-blue-50"
-                        >
-                          <FiCalendar className="w-6 h-6" />
-                        </motion.div>
-                        <h3 className="text-lg font-semibold text-gray-900 ml-4">Total Appointments</h3>
+                    <div className="bg-white border border-slate-200 rounded-lg p-5">
+                      <div className="flex items-center justify-between text-slate-500 mb-2">
+                        <span className="text-xs font-medium uppercase tracking-wider">
+                          Upcoming
+                        </span>
+                        <FiCalendar className="w-4 h-4 text-slate-400" />
                       </div>
-                      <div className="text-gray-700">
-                        <p className="text-2xl font-bold text-gray-900">{stats.totalAppointments}</p>
-                        <p className="text-sm text-gray-600">Scheduled appointments</p>
-                      </div>
-                    </motion.div>
+                      <p className="text-2xl font-bold text-slate-900 tabular-nums">
+                        {stats.totalAppointments}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Scheduled appointments</p>
+                    </div>
 
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 0.3 }}
-                      className="bg-white rounded-xl shadow-lg border p-6 hover:shadow-xl transition-all duration-300 border-green-200 hover:border-green-300"
-                    >
-                      <div className="flex items-center mb-4">
-                        <motion.div
-                          whileHover={{ scale: 1.1 }}
-                          className="p-3 rounded-lg text-green-600 bg-green-50"
-                        >
-                          <FiActivity className="w-6 h-6" />
-                        </motion.div>
-                        <h3 className="text-lg font-semibold text-gray-900 ml-4">Available Vaccines</h3>
+                    <div className="bg-white border border-slate-200 rounded-lg p-5">
+                      <div className="flex items-center justify-between text-slate-500 mb-2">
+                        <span className="text-xs font-medium uppercase tracking-wider">
+                          Vaccines
+                        </span>
+                        <FiActivity className="w-4 h-4 text-slate-400" />
                       </div>
-                      <div className="text-gray-700">
-                        <p className="text-2xl font-bold text-gray-900">{stats.totalVaccines}</p>
-                        <p className="text-sm text-gray-600">Vaccine types</p>
-                      </div>
-                    </motion.div>
+                      <p className="text-2xl font-bold text-slate-900 tabular-nums">
+                        {stats.totalVaccines}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Active vaccine records</p>
+                    </div>
 
-                    <motion.div
-                      initial={{ opacity: 0, y: 30 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.8, delay: 0.4 }}
-                      className="bg-white rounded-xl shadow-lg border p-6 hover:shadow-xl transition-all duration-300 border-orange-200 hover:border-orange-300"
-                    >
-                      <div className="flex items-center mb-4">
-                        <motion.div
-                          whileHover={{ scale: 1.1 }}
-                          className="p-3 rounded-lg text-orange-600 bg-orange-50"
-                        >
-                          <FiCheckCircle className="w-6 h-6" />
-                        </motion.div>
-                        <h3 className="text-lg font-semibold text-gray-900 ml-4">Pending Reviews</h3>
+                    <div className="bg-white border border-slate-200 rounded-lg p-5">
+                      <div className="flex items-center justify-between text-slate-500 mb-2">
+                        <span className="text-xs font-medium uppercase tracking-wider">
+                          Pending Review
+                        </span>
+                        <FiCheckCircle className="w-4 h-4 text-amber-500" />
                       </div>
-                      <div className="text-gray-700">
-                        <p className="text-2xl font-bold text-gray-900">{stats.pendingAppointments}</p>
-                        <p className="text-sm text-gray-600">Awaiting approval</p>
-                      </div>
-                    </motion.div>
-                  </div>
+                      <p className="text-2xl font-bold text-slate-900 tabular-nums">
+                        {stats.pendingAppointments}
+                      </p>
+                      <p className="text-xs text-slate-500 mt-1">Awaiting approval</p>
+                    </div>
+                  </>
                 )}
               </div>
-            </section>
 
-            {/* Quick Actions Section */}
-            <section className="py-8">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-                <motion.div
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.8, delay: 0.3 }}
-                  className="text-center mb-12"
-                >
-                  <h2 className="text-3xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-                  <p className="text-gray-600">Access management tools with just one click</p>
-                </motion.div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Operational Shortcuts */}
+              <div className="bg-white border border-slate-200 rounded-lg">
+                <div className="px-5 py-4 border-b border-slate-200">
+                  <h2 className="font-display text-base font-semibold text-slate-900">
+                    Operations Directory
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Jump directly to a management module
+                  </p>
+                </div>
+                <div className="divide-y sm:divide-y-0 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:divide-x divide-slate-200">
                   {[
-                    { tab: 'analytics', icon: FiBarChart2, color: 'purple', title: 'Analytics', desc: 'View detailed reports' },
-                    { tab: 'vaccines', icon: FiActivity, color: 'green', title: 'Manage Vaccines', desc: 'Add and update inventory' },
-                    { tab: 'appointments', icon: FiCalendar, color: 'blue', title: 'Appointments', desc: 'Review and approve' },
-                    { tab: 'hospitals', icon: FiMapPin, color: 'orange', title: 'Hospitals', desc: 'Manage locations' }
-                  ].map((action, index) => {
+                    {
+                      tab: "analytics",
+                      icon: FiBarChart2,
+                      title: "Analytics",
+                      desc: "View charts and stock breakdown",
+                    },
+                    {
+                      tab: "vaccines",
+                      icon: FiActivity,
+                      title: "Manage Vaccines",
+                      desc: "Add and update inventory",
+                    },
+                    {
+                      tab: "appointments",
+                      icon: FiCalendar,
+                      title: "Appointments",
+                      desc: "Approve or reject bookings",
+                    },
+                    {
+                      tab: "hospitals",
+                      icon: FiMapPin,
+                      title: "Hospitals",
+                      desc: "Manage center locations",
+                    },
+                  ].map((action) => {
                     const Icon = action.icon;
                     return (
-                      <motion.button
+                      <button
                         key={action.tab}
-                        initial={{ opacity: 0, y: 30 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.4 + index * 0.1 }}
-                        whileHover={{ scale: 1.05, y: -5 }}
-                        whileTap={{ scale: 0.95 }}
+                        type="button"
                         onClick={() => setTab(action.tab)}
-                        className={`group bg-gradient-to-br from-${action.color}-50 to-${action.color}-100 p-6 rounded-xl hover:shadow-lg transition-all duration-300 border border-${action.color}-200`}
+                        className="group p-5 text-left hover:bg-slate-50 transition-colors flex flex-col justify-between"
                       >
-                        <div className="text-center">
-                          <motion.div
-                            whileHover={{ rotate: 360 }}
-                            transition={{ duration: 0.6 }}
-                            className={`w-12 h-12 bg-${action.color}-500 rounded-lg flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}
-                          >
-                            <Icon className="w-6 h-6 text-white" />
-                          </motion.div>
-                          <h3 className="font-semibold text-gray-900 mb-2">{action.title}</h3>
-                          <p className="text-sm text-gray-600">{action.desc}</p>
+                        <div>
+                          <Icon className="w-5 h-5 text-teal-700 mb-3" />
+                          <h3 className="text-sm font-semibold text-slate-900">
+                            {action.title}
+                          </h3>
+                          <p className="text-xs text-slate-500 mt-1">{action.desc}</p>
                         </div>
-                      </motion.button>
+                        <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-teal-700">
+                          <span>Open</span>
+                          <FiArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                        </span>
+                      </button>
                     );
                   })}
                 </div>
               </div>
-            </section>
-          </motion.div>
-        )}
+            </div>
+          )}
 
-        {/* Analytics Tab */}
-        {tab === 'analytics' && (
-          <motion.section
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-200"
-          >
-            <Analytics />
-          </motion.section>
-        )}
+          {tab === "analytics" && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+              <Analytics />
+            </div>
+          )}
 
-        {/* Vaccines Tab */}
-        {tab === 'vaccines' && (
-          <motion.section
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-200"
-          >
-            <VaccineManager />
-          </motion.section>
-        )}
+          {tab === "vaccines" && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+              <VaccineManager />
+            </div>
+          )}
 
-        {/* Appointments Tab */}
-        {tab === 'appointments' && (
-          <motion.section
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-200"
-          >
-            <AppointmentManager />
-          </motion.section>
-        )}
+          {tab === "appointments" && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+              <AppointmentManager />
+            </div>
+          )}
 
-        {/* Doctor Consultations Tab */}
-        {tab === 'doctor-consultations' && (
-          <motion.section
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-200"
-          >
-            <DoctorConsultationManager />
-          </motion.section>
-        )}
+          {tab === "doctor-consultations" && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+              <DoctorConsultationManager />
+            </div>
+          )}
 
-        {/* Hospitals Tab */}
-        {tab === 'hospitals' && (
-          <motion.section
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.5 }}
-            className="bg-white rounded-2xl shadow-xl p-4 lg:p-6 border border-gray-200"
-          >
-            <HospitalManager />
-          </motion.section>
-        )}
-
-        </div>
-      </main>
+          {tab === "hospitals" && (
+            <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6">
+              <HospitalManager />
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };

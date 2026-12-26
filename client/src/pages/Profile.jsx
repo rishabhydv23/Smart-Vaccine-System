@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
 import { FiUser, FiMail, FiPhone, FiMapPin, FiCalendar, FiEdit } from 'react-icons/fi';
 import { useAuth } from '../context/AuthContext';
 import toast, { Toaster } from 'react-hot-toast';
@@ -40,82 +39,77 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen bg-slate-50 py-8">
       <Toaster position="top-right" />
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8"
-        >
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">My Profile</h1>
-          <p className="text-gray-600">Manage your personal information and preferences</p>
-        </motion.div>
+        <div className="mb-6">
+          <h1 className="font-display text-2xl font-bold text-slate-900">Account Profile</h1>
+          <p className="text-sm text-slate-500 mt-1">Manage your personal details and contact information.</p>
+        </div>
 
-        {/* Profile Card */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white rounded-lg shadow-lg overflow-hidden"
-        >
-          <div className="bg-gradient-to-r from-teal-500 to-blue-500 p-6 text-white">
-            <div className="flex items-center space-x-4">
-              <div className="w-20 h-20 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
-                <FiUser className="w-10 h-10" />
+        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+          {/* Identity Bar */}
+          <div className="px-6 py-5 border-b border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-teal-700 text-white font-display font-bold text-lg flex items-center justify-center shrink-0">
+                {(user?.name || 'U').charAt(0).toUpperCase()}
               </div>
               <div>
-                <h2 className="text-2xl font-bold">{user?.name || 'User'}</h2>
-                <p className="text-teal-100">Patient ID: {user?.id || 'N/A'}</p>
-                <p className="text-teal-100 capitalize">Role: {user?.role || 'User'}</p>
+                <h2 className="font-display text-lg font-bold text-slate-900">{user?.name || 'User'}</h2>
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-0.5">
+                  <span className="capitalize">Role: {user?.role || 'User'}</span>
+                  <span>&middot;</span>
+                  <span className="tabular-nums">ID: {user?._id || user?.id || 'N/A'}</span>
+                </div>
               </div>
             </div>
+
+            {!isEditing ? (
+              <button
+                type="button"
+                onClick={() => setIsEditing(true)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-md transition-colors"
+              >
+                <FiEdit className="w-4 h-4" />
+                <span>Edit profile</span>
+              </button>
+            ) : (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSave}
+                  className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-medium rounded-md transition-colors"
+                >
+                  Save changes
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  className="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-medium rounded-md transition-colors"
+                >
+                  Cancel
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="p-6">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-semibold text-gray-900">Personal Information</h3>
-              {!isEditing ? (
-                <button
-                  onClick={() => setIsEditing(true)}
-                  className="flex items-center space-x-2 bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition-colors"
-                >
-                  <FiEdit className="w-4 h-4" />
-                  <span>Edit Profile</span>
-                </button>
-              ) : (
-                <div className="flex space-x-2">
-                  <button
-                    onClick={handleSave}
-                    className="bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600 transition-colors"
-                  >
-                    Save
-                  </button>
-                  <button
-                    onClick={handleCancel}
-                    className="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors"
-                  >
-                    Cancel
-                  </button>
-                </div>
-              )}
-            </div>
+            <h3 className="text-sm font-semibold text-slate-900 mb-4">Personal Information</h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1.5">Full Name</label>
                 {isEditing ? (
                   <input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600"
                   />
                 ) : (
-                  <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
-                    <FiUser className="w-5 h-5 text-gray-400" />
+                  <div className="flex items-center gap-2.5 px-3 py-2 bg-slate-50 border border-slate-200 rounded-md text-sm text-slate-800">
+                    <FiUser className="w-4 h-4 text-slate-400 shrink-0" />
                     <span>{formData.name || 'Not provided'}</span>
                   </div>
                 )}
@@ -194,35 +188,30 @@ const Profile = () => {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Additional Info */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="mt-6 bg-white rounded-lg shadow-lg p-6"
-        >
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Account Information</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="mt-6 bg-white border border-slate-200 rounded-lg shadow-sm p-6">
+          <h3 className="text-sm font-semibold text-slate-900 mb-4">Account Summary</h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div className="flex justify-between">
-              <span className="text-gray-600">Account Created:</span>
-              <span className="font-medium">{new Date().toLocaleDateString()}</span>
+              <span className="text-slate-500">Account Created:</span>
+              <span className="font-medium text-slate-900 tabular-nums">{new Date().toLocaleDateString()}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Last Login:</span>
-              <span className="font-medium">{new Date().toLocaleDateString()}</span>
+              <span className="text-slate-500">Last Login:</span>
+              <span className="font-medium text-slate-900 tabular-nums">{new Date().toLocaleDateString()}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Total Appointments:</span>
-              <span className="font-medium">5</span>
+              <span className="text-slate-500">Total Appointments:</span>
+              <span className="font-medium text-slate-900 tabular-nums">5</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-gray-600">Completed Vaccinations:</span>
-              <span className="font-medium">3</span>
+              <span className="text-slate-500">Completed Vaccinations:</span>
+              <span className="font-medium text-slate-900 tabular-nums">3</span>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </div>
   );

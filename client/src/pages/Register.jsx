@@ -35,176 +35,174 @@ const Register = () => {
   };
 
   return (
-        <div className="min-h-screen flex justify-center items-center p-4
-        bg-gradient-to-br from-teal-600 via-blue-600 to-cyan-500">
+    <div className="min-h-screen bg-slate-50 flex flex-col lg:flex-row">
+      {/* Left Brand Panel */}
+      <div className="hidden lg:flex lg:w-[44%] bg-slate-900 text-white p-12 flex-col justify-between border-r border-slate-800">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-md bg-teal-600 flex items-center justify-center font-display font-bold text-sm">
+            V
+          </div>
+          <span className="font-display text-lg font-bold tracking-tight">VaxCare Portal</span>
+        </div>
 
-          {/* Glow Background */}
-          <div className="absolute w-[300px] h-[300px] md:w-[450px] md:h-[450px] bg-white/20 rounded-full blur-3xl animate-pulse"></div>
+        <div className="max-w-md">
+          <p className="text-xs font-semibold uppercase tracking-widest text-teal-400 mb-3">
+            Patient Registration
+          </p>
+          <h1 className="font-display text-3xl font-bold leading-snug text-white mb-4">
+            Create your immunization profile in under a minute.
+          </h1>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Your government ID is linked to your digital vaccination certificate so your records stay verified and ready whenever you need them.
+          </p>
+        </div>
 
-          <div className="relative bg-white/20 backdrop-blur-xl p-6 md:p-10 rounded-3xl 
-          shadow-2xl w-full max-w-md border border-white/30
-          animate-[pulse_7s_ease-in-out_infinite]">
+        <div className="text-xs text-slate-500">
+          VaxCare Health Services &middot; Encrypted Patient Records
+        </div>
+      </div>
 
-            {/* Back Button */}
-            <button 
-              onClick={() => navigate("/login")}
-              className="flex items-center text-white/80 hover:text-white mb-4 text-sm"
+      {/* Right Form Panel */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+        <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-6 sm:p-8 shadow-sm">
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 hover:text-slate-900 mb-5"
+          >
+            <FiArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to sign in</span>
+          </button>
+
+          <div className="mb-6">
+            <h2 className="font-display text-2xl font-bold text-slate-900">
+              Create account
+            </h2>
+            <p className="text-sm text-slate-500 mt-1">
+              Register to book vaccinations and access certificates.
+            </p>
+          </div>
+
+          {alert && (
+            <div
+              className={`px-3.5 py-2.5 rounded-md mb-5 text-sm border ${
+                alert.includes('Successfully')
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border-red-200 text-red-700'
+              }`}
             >
-              <FiArrowLeft className="mr-2" />
-              Back to Login
-            </button>
-
-            {/* Heading */}
-            <div className="text-center mb-4 md:mb-6">
-              <h2 className="text-3xl md:text-4xl font-extrabold 
-              bg-gradient-to-r from-white to-teal-200 bg-clip-text text-transparent">
-                Create Account
-              </h2>
-              <p className="text-white/90 mt-2 text-xs md:text-sm">
-                Join the Vaccine Management Portal
-              </p>
+              {alert}
             </div>
+          )}
 
-            {/* Alert */}
-            {alert && (
-              <div className={`border-l-4 p-3 rounded-lg mb-4 shadow ${
-                alert.includes('Successfully') 
-                  ? 'bg-green-100/80 border-green-700 text-green-800' 
-                  : 'bg-red-100/80 border-red-700 text-red-800'
-              }`}>
-                <p className="text-sm font-medium">{alert}</p>
-              </div>
-            )}
-
-            {/* Form */}
-            <form onSubmit={handleSubmit} className="space-y-4 md:space-y-5">
-              
-              {/* Name */}
-              <div>
-                <label className="block text-xs md:text-sm font-medium text-white mb-1">
-                  Full Name
-                </label>
-                <div
-                  className="flex items-center bg-white/80 p-2.5 md:p-3 rounded-xl 
-                  border border-gray-300 focus-within:border-teal-600 transition-all"
-                >
-                  <FiUser className="text-gray-600 mr-2 md:mr-3 text-base md:text-lg" />
-                  <input
-                    name="name"
-                    type="text"
-                    placeholder="Enter your full name"
-                    className="w-full bg-transparent outline-none text-gray-800 text-sm md:text-base"
-                    onChange={handleChange}
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              {/* Government ID */}
-              <div>
-                <label className="block text-xs md:text-sm font-medium text-white mb-1">
-                  Government ID
-                </label>
-                <div
-                  className="flex items-center bg-white/80 p-2.5 md:p-3 rounded-xl 
-                  border border-gray-300 focus-within:border-teal-600 transition-all"
-                >
-                  <FiCreditCard className="text-gray-600 mr-2 md:mr-3 text-base md:text-lg" />
-                  <input
-                    name="governmentId"
-                    type="text"
-                    placeholder="Enter your government ID"
-                    className="w-full bg-transparent outline-none text-gray-800 text-sm md:text-base"
-                    onChange={handleChange}
-                    required
-                    disabled={loading}
-                  />
-                </div>
-                <p className="text-white/70 text-xs mt-1">Enter a unique government ID (e.g., passport, driver's license)</p>
-              </div>
-
-              {/* Email */}
-              <div>
-                <label className="block text-xs md:text-sm font-medium text-white mb-1">
-                  Email
-                </label>
-                <div
-                  className="flex items-center bg-white/80 p-2.5 md:p-3 rounded-xl 
-                  border border-gray-300 focus-within:border-teal-600 transition-all"
-                >
-                  <FiMail className="text-gray-600 mr-2 md:mr-3 text-base md:text-lg" />
-                  <input
-                    name="email"
-                    type="email"
-                    placeholder="Enter your email"
-                    className="w-full bg-transparent outline-none text-gray-800 text-sm md:text-base"
-                    onChange={handleChange}
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              {/* Password */}
-              <div>
-                <label className="block text-xs md:text-sm font-medium text-white mb-1">
-                  Password
-                </label>
-                <div
-                  className="flex items-center bg-white/80 p-2.5 md:p-3 rounded-xl 
-                  border border-gray-300 focus-within:border-teal-600 transition-all"
-                >
-                  <FiLock className="text-gray-600 mr-2 md:mr-3 text-base md:text-lg" />
-                  <input
-                    name="password"
-                    type="password"
-                    placeholder="Create a password"
-                    className="w-full bg-transparent outline-none text-gray-800 text-sm md:text-base"
-                    onChange={handleChange}
-                    required
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-
-              {/* Submit Button */}
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-2.5 md:py-3 rounded-xl
-                bg-gradient-to-r from-teal-600 to-blue-600
-                hover:from-teal-700 hover:to-blue-700
-                text-white font-semibold shadow-lg text-sm md:text-base
-                transform transition duration-300 hover:scale-[1.03]
-                disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {loading ? (
-                  <div className="flex items-center justify-center">
-                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                    Creating Account...
-                  </div>
-                ) : (
-                  "Create Account"
-                )}
-              </button>
-            </form>
-
-            {/* Footer */}
-            <div className="mt-4 md:mt-6 text-center">
-              <p className="text-white/90 text-xs md:text-sm">
-                Already have an account?
-                <button
-                  onClick={() => navigate("/login")}
-                  className="text-yellow-200 hover:text-yellow-300 ml-1 font-medium hover:underline bg-transparent border-none cursor-pointer"
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Full name
+              </label>
+              <div className="relative">
+                <FiUser className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  name="name"
+                  type="text"
+                  placeholder="Enter your full name"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition-colors"
+                  onChange={handleChange}
+                  required
                   disabled={loading}
-                >
-                  Sign In
-                </button>
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Government ID
+              </label>
+              <div className="relative">
+                <FiCreditCard className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  name="governmentId"
+                  type="text"
+                  placeholder="Passport, Aadhaar, or Driver's License"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition-colors"
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                />
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Used to verify identity on vaccination certificates.
               </p>
             </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Email address
+              </label>
+              <div className="relative">
+                <FiMail className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition-colors"
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Password
+              </label>
+              <div className="relative">
+                <FiLock className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  name="password"
+                  type="password"
+                  placeholder="Create a strong password"
+                  className="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-md text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-teal-600 focus:border-teal-600 transition-colors"
+                  onChange={handleChange}
+                  required
+                  disabled={loading}
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 px-4 rounded-md bg-teal-700 hover:bg-teal-800 text-white font-medium text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            >
+              {loading ? (
+                <>
+                  <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
+                  Creating account...
+                </>
+              ) : (
+                "Create account"
+              )}
+            </button>
+          </form>
+
+          <div className="mt-6 pt-5 border-t border-slate-100 text-center">
+            <p className="text-sm text-slate-600">
+              Already have an account?{' '}
+              <button
+                type="button"
+                onClick={() => navigate("/login")}
+                className="text-teal-700 hover:text-teal-800 font-medium hover:underline bg-transparent border-none cursor-pointer"
+                disabled={loading}
+              >
+                Sign in
+              </button>
+            </p>
           </div>
         </div>
+      </div>
+    </div>
   );
 };
 
