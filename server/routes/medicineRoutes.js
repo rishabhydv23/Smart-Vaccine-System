@@ -17,7 +17,11 @@ router.get('/', async (req, res) => {
 // POST /api/medicines - admin
 router.post('/', protect, adminOnly, async (req, res) => {
   try {
-    const medicine = await Medicine.create(req.body);
+    const { name, type, stock, description } = req.body;
+    if (!name) {
+      return res.status(400).json({ message: 'Medicine name is required' });
+    }
+    const medicine = await Medicine.create({ name, type, stock, description });
     res.status(201).json(medicine);
   } catch (err) {
     res.status(500).json({ message: 'Server error' });
@@ -27,7 +31,17 @@ router.post('/', protect, adminOnly, async (req, res) => {
 // PUT /api/medicines/:id - admin
 router.put('/:id', protect, adminOnly, async (req, res) => {
   try {
-    const med = await Medicine.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const { name, type, stock, description } = req.body;
+    const updateData = {};
+    if (name !== undefined) updateData.name = name;
+    if (type !== undefined) updateData.type = type;
+    if (stock !== undefined) updateData.stock = stock;
+    if (description !== undefined) updateData.description = description;
+
+    const med = await Medicine.findByIdAndUpdate(req.params.id, updateData, {
+      new: true,
+      runValidators: true
+    });
     if (!med) return res.status(404).json({ message: 'Medicine not found' });
     res.json(med);
   } catch (err) {

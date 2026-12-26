@@ -15,43 +15,41 @@ const Dashboard = () => {
   });
 
   useEffect(() => {
-    if (user) {
-      fetchDashboardData();
-    }
-  }, [user]);
+    if (!user) return;
 
-  const fetchDashboardData = async () => {
-    try {
-      const { data: appointments } = await api.get('/appointments/my');
+    const fetchDashboardData = async () => {
+      try {
+        const { data: appointments } = await api.get('/appointments/my');
 
-      // Calculate stats
-      const upcoming = appointments
-        .filter(a => a.status === 'confirmed' && new Date(a.date) > new Date())
-        .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+        // Calculate stats
+        const upcoming = appointments
+          .filter(a => a.status === 'approved' && new Date(a.date) > new Date())
+          .sort((a, b) => new Date(a.date) - new Date(b.date))[0];
 
-      const completedCount = appointments.filter(a =>
-        a.status === 'completed' || a.status === 'vaccinated'
-      ).length;
+        const completedCount = appointments.filter(a =>
+          a.status === 'completed' || a.status === 'vaccinated'
+        ).length;
 
-      const totalAppointments = appointments.length;
-      let vaccinationStatus = 'Not Started';
-      if (completedCount > 0) {
-        vaccinationStatus = completedCount === totalAppointments ? 'Fully Vaccinated' : 'Partially Vaccinated';
+        const totalAppointments = appointments.length;
+        let vaccinationStatus = 'Not Started';
+        if (completedCount > 0) {
+          vaccinationStatus = completedCount === totalAppointments ? 'Fully Vaccinated' : 'Partially Vaccinated';
+        }
+
+        const certificatesAvailable = completedCount;
+
+        setStats({
+          upcomingAppointment: upcoming,
+          vaccinationStatus,
+          certificatesAvailable,
+        });
+      } catch (error) {
+        console.error('Failed to fetch dashboard data:', error);
       }
+    };
 
-      const certificatesAvailable = appointments.filter(a =>
-        a.status === 'completed' || a.status === 'vaccinated'
-      ).length;
-
-      setStats({
-        upcomingAppointment: upcoming,
-        vaccinationStatus,
-        certificatesAvailable,
-      });
-    } catch (error) {
-      console.error('Failed to fetch dashboard data:', error);
-    }
-  };
+    fetchDashboardData();
+  }, [user]);
 
   const infoCards = [
     {

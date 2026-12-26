@@ -23,9 +23,17 @@ router.post('/', protect, async (req, res) => {
       return res.status(400).json({ message: 'Vaccine out of stock' });
     }
 
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ message: 'Invalid appointment date' });
+    }
+
     // Combine date and time for appointment
-    const appointmentDateStr = date instanceof Date ? date.toISOString().split('T')[0] : new Date(date).toISOString().split('T')[0];
+    const appointmentDateStr = parsedDate.toISOString().split('T')[0];
     const appointmentDateTime = new Date(`${appointmentDateStr}T${time}:00`);
+    if (Number.isNaN(appointmentDateTime.getTime())) {
+      return res.status(400).json({ message: 'Invalid appointment time format' });
+    }
     
     // For 30-minute slots, we need to check if any appointment exists in the same 30-minute window at the same hospital
     const slotStart = new Date(appointmentDateTime);
@@ -48,18 +56,31 @@ router.post('/', protect, async (req, res) => {
       });
     }
 
-    const appointment = await Appointment.create({
-      userId: req.user._id,
-      vaccineId,
-      hospitalId,
-      date: appointmentDateTime,
-      time,
-      status: 'pending'
-    });
+    // Atomically reserve 1 dose to prevent race conditions / negative stock
+    const reservedVaccine = await Vaccine.findOneAndUpdate(
+      { _id: vaccineId, availableQuantity: { $gt: 0 } },
+      { $inc: { availableQuantity: -1 } },
+      { new: true }
+    );
+    if (!reservedVaccine) {
+      return res.status(400).json({ message: 'Vaccine out of stock' });
+    }
 
-    // reduce stock immediately (or after approval, depending on your logic)
-    vaccine.availableQuantity -= 1;
-    await vaccine.save();
+    let appointment;
+    try {
+      appointment = await Appointment.create({
+        userId: req.user._id,
+        vaccineId,
+        hospitalId,
+        date: appointmentDateTime,
+        time,
+        status: 'pending'
+      });
+    } catch (createErr) {
+      // Roll back stock reservation if appointment creation fails
+      await Vaccine.findByIdAndUpdate(vaccineId, { $inc: { availableQuantity: 1 } });
+      throw createErr;
+    }
 
     // Return the created appointment with populated vaccine name for client convenience
     const populatedAppointment = await Appointment.findById(appointment._id).populate('vaccineId', 'name');
@@ -98,7 +119,12 @@ router.get('/', protect, adminOnly, async (req, res) => {
 // PATCH /api/appointments/:id/status - admin change status
 router.patch('/:id/status', protect, adminOnly, async (req, res) => {
   try {
-    const { status } = req.body; // pending/approved/completed/rejected
+    const { status } = req.body; // pending/approved/vaccinated/completed/rejected
+    const allowedStatuses = ['pending', 'approved', 'vaccinated', 'completed', 'rejected'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Invalid appointment status' });
+    }
+
     const appointment = await Appointment.findById(req.params.id);
     if (!appointment) return res.status(404).json({ message: 'Appointment not found' });
 

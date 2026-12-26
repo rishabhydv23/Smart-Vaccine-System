@@ -16,10 +16,6 @@ const MyAppointments = () => {
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [selectedAppointment, setSelectedAppointment] = useState(null);
 
-  useEffect(() => {
-    fetchAppointments();
-  }, []);
-
   const fetchAppointments = async () => {
     try {
       const { data } = await api.get('/appointments/my');
@@ -35,6 +31,26 @@ const MyAppointments = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    let active = true;
+    api.get('/appointments/my')
+      .then(({ data }) => {
+        if (active) setAppointments(data);
+      })
+      .catch((error) => {
+        const status = error.response?.status;
+        if (status === 401 || status === 403) {
+          if (active) setNeedsAuth(true);
+          return;
+        }
+        toast.error('Failed to load appointments');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   const getStatusColor = (status) => {
     switch (status) {

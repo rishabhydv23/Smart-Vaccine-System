@@ -15,10 +15,15 @@ router.post('/', protect, async (req, res) => {
       return res.status(400).json({ message: 'All fields are required' });
     }
 
+    const parsedDate = new Date(date);
+    if (Number.isNaN(parsedDate.getTime())) {
+      return res.status(400).json({ message: 'Invalid consultation date' });
+    }
+
     // Check if this time slot is already booked
     const existingConsultation = await DoctorConsultation.findOne({
       doctorName,
-      date: new Date(date),
+      date: parsedDate,
       time,
       status: { $in: ['pending', 'confirmed', 'completed'] }
     });
@@ -34,7 +39,7 @@ router.post('/', protect, async (req, res) => {
       doctorName,
       specialization,
       consultationType,
-      date: new Date(date),
+      date: parsedDate,
       time,
       price
     });
@@ -73,10 +78,15 @@ router.get('/', protect, adminOnly, async (req, res) => {
 router.patch('/:id/status', protect, adminOnly, async (req, res) => {
   try {
     const { status } = req.body;
+    const allowedStatuses = ['pending', 'confirmed', 'completed', 'cancelled'];
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Invalid consultation status' });
+    }
+
     const consultation = await DoctorConsultation.findByIdAndUpdate(
       req.params.id,
       { status },
-      { new: true }
+      { new: true, runValidators: true }
     );
 
     if (!consultation) {

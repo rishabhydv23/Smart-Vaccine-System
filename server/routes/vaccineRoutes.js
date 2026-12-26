@@ -2,6 +2,7 @@ const express = require('express');
 const Vaccine = require('../models/Vaccine');
 const { protect, adminOnly } = require('../middleware/authMiddleware');
 const connectDB = require('../config/db');
+const { escapeRegExp } = require('../utils/emailUtils');
 
 const router = express.Router();
 
@@ -42,21 +43,29 @@ router.get('/nearby', async (req, res) => {
     let query = {};
     
     // Search by coordinates and radius
-    if (lat && lng) {
+    if (lat !== undefined && lng !== undefined) {
+      const parsedLat = parseFloat(lat);
+      const parsedLng = parseFloat(lng);
+      const parsedRadius = parseFloat(radius);
+
+      if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLng) || !Number.isFinite(parsedRadius) || parsedRadius <= 0) {
+        return res.status(400).json({ message: 'Invalid latitude, longitude, or radius' });
+      }
+
       query.location = {
         $near: {
           $geometry: {
             type: 'Point',
-            coordinates: [parseFloat(lng), parseFloat(lat)]
+            coordinates: [parsedLng, parsedLat]
           },
-          $maxDistance: radius * 1000 // Convert km to meters
+          $maxDistance: parsedRadius * 1000 // Convert km to meters
         }
       };
     }
     
     // Search by city
     if (city) {
-      query['location.city'] = new RegExp(city, 'i');
+      query['location.city'] = new RegExp(escapeRegExp(String(city).trim()), 'i');
     }
     
     // Search by PIN code
@@ -80,7 +89,7 @@ router.get('/search', async (req, res) => {
     let query = {};
     
     if (city) {
-      query['location.city'] = new RegExp(city, 'i');
+      query['location.city'] = new RegExp(escapeRegExp(String(city).trim()), 'i');
     }
     
     if (pinCode) {
@@ -137,7 +146,10 @@ router.put('/:id', protect, adminOnly, async (req, res) => {
     if (availableQuantity !== undefined) updateData.availableQuantity = availableQuantity;
     if (location) updateData.location = location;
     
-    const vaccine = await Vaccine.findByIdAndUpdate(req.params.id, updateData, { new: true });
+    const vaccine = await Vaccine.findByIdAndUpdate(req.params.id, updateData, {
+      new: true,
+      runValidators: true
+    });
     if (!vaccine) return res.status(404).json({ message: 'Vaccine not found' });
     res.json(vaccine);
   } catch (err) {

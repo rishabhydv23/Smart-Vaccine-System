@@ -19,7 +19,15 @@ const DoctorConsultationManager = () => {
   };
 
   useEffect(() => {
-    fetchConsultations();
+    let active = true;
+    api.get("/doctor-consultations")
+      .then(({ data }) => {
+        if (active) setConsultations(data);
+      })
+      .catch((error) => {
+        console.error("Failed to fetch consultations:", error);
+      });
+    return () => { active = false; };
   }, []);
 
   const updateStatus = async (id, status) => {

@@ -16,32 +16,33 @@ const HospitalManager = () => {
   });
   const [showAddForm, setShowAddForm] = useState(false);
 
+  const extractHospitalsFromVaccines = (data) => {
+    const hospitalMap = {};
+    data.forEach(vaccine => {
+      const location = vaccine.location;
+      if (location && location.address) {
+        const key = `${location.address}-${location.city}-${location.pinCode}`;
+        if (!hospitalMap[key]) {
+          hospitalMap[key] = {
+            name: location.address.split(',')[0],
+            address: location.address,
+            city: location.city,
+            pinCode: location.pinCode,
+            latitude: location.coordinates ? location.coordinates[1] : "",
+            longitude: location.coordinates ? location.coordinates[0] : ""
+          };
+        }
+      }
+    });
+    return Object.values(hospitalMap);
+  };
+
   // Fetch all unique hospitals from vaccines
   const fetchHospitals = async () => {
     setLoading(true);
     try {
       const { data } = await api.get("/vaccines");
-      
-      // Extract unique hospitals from vaccine data
-      const hospitalMap = {};
-      data.forEach(vaccine => {
-        const location = vaccine.location;
-        if (location && location.address) {
-          const key = `${location.address}-${location.city}-${location.pinCode}`;
-          if (!hospitalMap[key]) {
-            hospitalMap[key] = {
-              name: location.address.split(',')[0], // Extract hospital name from address
-              address: location.address,
-              city: location.city,
-              pinCode: location.pinCode,
-              latitude: location.coordinates ? location.coordinates[1] : "",
-              longitude: location.coordinates ? location.coordinates[0] : ""
-            };
-          }
-        }
-      });
-      
-      setHospitals(Object.values(hospitalMap));
+      setHospitals(extractHospitalsFromVaccines(data));
     } catch (error) {
       console.error("Failed to fetch hospitals:", error);
     } finally {
@@ -50,7 +51,15 @@ const HospitalManager = () => {
   };
 
   useEffect(() => {
-    fetchHospitals();
+    let active = true;
+    api.get("/vaccines")
+      .then(({ data }) => {
+        if (active) setHospitals(extractHospitalsFromVaccines(data));
+      })
+      .catch((error) => {
+        console.error("Failed to fetch hospitals:", error);
+      });
+    return () => { active = false; };
   }, []);
 
   const handleAddHospital = async (e) => {

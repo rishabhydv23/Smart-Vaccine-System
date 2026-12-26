@@ -41,6 +41,13 @@ const areEmailsEquivalent = (email1, email2) => {
 };
 
 /**
+ * Escape special regular expression characters in a string
+ * @param {string} value - Raw string
+ * @returns {string} Escaped string safe for RegExp
+ */
+const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
  * Create case-insensitive email query
  * @param {string} email - Email to create query for
  * @returns {Object} MongoDB query object
@@ -52,7 +59,7 @@ const createEmailQuery = (email) => {
   }
   
   return { 
-    email: { $regex: new RegExp(`^${normalized}$`, 'i') } 
+    email: { $regex: new RegExp(`^${escapeRegExp(normalized)}$`, 'i') } 
   };
 };
 
@@ -85,6 +92,7 @@ const sanitizeEmailForLogging = (email) => {
 module.exports = {
   normalizeEmail,
   areEmailsEquivalent,
+  escapeRegExp,
   createEmailQuery,
   sanitizeEmailForLogging
 };

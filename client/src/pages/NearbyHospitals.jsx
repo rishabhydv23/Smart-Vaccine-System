@@ -1,17 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FiMapPin, FiNavigation, FiPhone, FiClock, FiStar } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
 
-const NearbyHospitals = () => {
-  const [hospitals, setHospitals] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [userLocation, setUserLocation] = useState(null);
-  const [locationPermission, setLocationPermission] = useState(false);
-
-  useEffect(() => {
-    // Real hospitals data based on seed data
-    const realHospitals = [
+const INITIAL_HOSPITALS = [
       // Phagwara Hospitals
       {
         _id: '1',
@@ -106,8 +98,13 @@ const NearbyHospitals = () => {
         coordinates: { lat: 28.63493, lng: 77.22634 },
       }
     ];
-    setHospitals(realHospitals);
-  }, []);
+
+const NearbyHospitals = () => {
+  const [hospitals, setHospitals] = useState(INITIAL_HOSPITALS);
+  const [loading, setLoading] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationPermission, setLocationPermission] = useState(false);
+
   const getUserLocation = () => {
     setLoading(true);
     if (navigator.geolocation) {

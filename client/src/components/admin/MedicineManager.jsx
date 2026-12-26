@@ -11,7 +11,11 @@ const MedicineManager = () => {
   };
 
   useEffect(() => {
-    fetchMeds();
+    let active = true;
+    api.get("/medicines").then(({ data }) => {
+      if (active) setMeds(data);
+    });
+    return () => { active = false; };
   }, []);
 
   const addMed = async () => {

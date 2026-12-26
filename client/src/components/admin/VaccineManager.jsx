@@ -36,7 +36,19 @@ const VaccineManager = () => {
   };
 
   useEffect(() => {
-    fetchVaccines();
+    let active = true;
+    api.get("/vaccines")
+      .then(({ data }) => {
+        if (active) setVaccines(data);
+      })
+      .catch((err) => {
+        console.error('Error fetching vaccines:', err);
+        if (active) setErrors({ fetch: 'Failed to load vaccines. Please try again.' });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const validateForm = () => {

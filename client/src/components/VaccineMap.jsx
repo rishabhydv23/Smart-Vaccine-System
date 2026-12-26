@@ -16,10 +16,9 @@ const VaccineMap = () => {
   const [geocoding, setGeocoding] = useState(false);
   const [mapError, setMapError] = useState('');
 
-  // Load all government hospitals in Punjab on component mount
-  useEffect(() => {
-    loadPunjabHospitals();
-  }, []);
+  const deg2rad = (deg) => {
+    return deg * (Math.PI / 180);
+  };
 
   // Calculate distance between two points using Haversine formula
   const calculateDistance = (lat1, lon1, lat2, lon2) => {
@@ -31,12 +30,7 @@ const VaccineMap = () => {
       Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
       Math.sin(dLon / 2) * Math.sin(dLon / 2);
     const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const d = R * c; // Distance in km
-    return d;
-  };
-
-  const deg2rad = (deg) => {
-    return deg * (Math.PI / 180);
+    return R * c;
   };
 
   const loadPunjabHospitals = async () => {
@@ -83,6 +77,49 @@ const VaccineMap = () => {
       setLoading(false);
     }
   };
+
+  // Load all government hospitals in Punjab on component mount
+  useEffect(() => {
+    let active = true;
+    const init = async () => {
+      try {
+        const { data } = await api.get('/vaccines');
+        const punjabHospitals = data.filter(hospital => 
+          hospital.location && 
+          (hospital.location.city.includes('Amritsar') || 
+           hospital.location.city.includes('Ludhiana') || 
+           hospital.location.city.includes('Patiala') || 
+           hospital.location.city.includes('Jalandhar') || 
+           hospital.location.city.includes('Bathinda') ||
+           hospital.location.pinCode.startsWith('14'))
+        ).map(hospital => {
+          if (hospital.location && hospital.location.coordinates) {
+            const distance = calculateDistance(
+              parseFloat(searchParams.lat),
+              parseFloat(searchParams.lng),
+              hospital.location.coordinates[1],
+              hospital.location.coordinates[0]
+            );
+            return { ...hospital, distance: distance.toFixed(2) };
+          }
+          return hospital;
+        });
+        punjabHospitals.sort((a, b) => (a.distance && b.distance ? parseFloat(a.distance) - parseFloat(b.distance) : 0));
+        if (active) {
+          setHospitals(punjabHospitals);
+          setError('');
+        }
+      } catch (err) {
+        if (active) setError('Failed to load government hospitals');
+        console.error(err);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    init();
+    return () => { active = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSearch = async (e) => {
     if (e.preventDefault) e.preventDefault();

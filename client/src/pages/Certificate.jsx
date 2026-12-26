@@ -15,59 +15,58 @@ const Certificate = () => {
   const [selectedCertificate, setSelectedCertificate] = useState(null);
   const [needsAuth, setNeedsAuth] = useState(false);
 
-  useEffect(() => {
-    fetchCertificates();
-  }, []);
-
-  const fetchCertificates = async () => {
-    try {
-      // Fetch real certificates from API
-      const { data: appointments } = await api.get('/appointments/my');
-      
-      // Filter only vaccinated or completed appointments
-      const vaccinatedAppointments = appointments.filter(app => 
-        app.status === 'vaccinated' || app.status === 'completed'
-      );
-      
-      // Transform appointments into certificate format
-      const certificateList = vaccinatedAppointments.map(appointment => {
-        const vaccineName = appointment.vaccineId?.name || 'Unknown Vaccine';
-        const issueDate = new Date(appointment.date);
-        const expiryDate = new Date(issueDate);
-        expiryDate.setFullYear(expiryDate.getFullYear() + 1); // Assume 1 year validity
-        
-        return {
-          _id: appointment._id,
-          vaccineName,
-          vaccineType: appointment.vaccineId?.name || 'Standard',
-          doses: appointment.vaccineId?.doseRequired || 1,
-          completedDoses: appointment.vaccineId?.doseRequired || 1, // Assume all required doses completed
-          status: 'Fully Vaccinated',
-          issueDate: issueDate.toISOString().split('T')[0],
-          expiryDate: expiryDate.toISOString().split('T')[0],
-          certificateNumber: `VAC-${issueDate.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
-          issuedBy: 'Ministry of Health',
-          qrCode: 'https://via.placeholder.com/150', // Placeholder for QR code
-          hospital: appointment.hospitalId || 'Unknown Hospital',
-          vaccinationDate: appointment.date
-        };
-      });
-      
-      setCertificates(certificateList);
-    } catch (error) {
-      // If unauthenticated, set needsAuth flag instead of redirecting
-      console.error('Certificate fetch error:', error);
-      const status = error.response?.status;
-      if (status === 401 || status === 403) {
-        setNeedsAuth(true);
-        return;
-      }
-
-      toast.error('Failed to load certificates');
-    } finally {
-      setLoading(false);
-    }
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
   };
+
+  useEffect(() => {
+    const loadCertificates = async () => {
+      try {
+        const { data: appointments } = await api.get('/appointments/my');
+        const vaccinatedAppointments = appointments.filter(app => 
+          app.status === 'vaccinated' || app.status === 'completed'
+        );
+        const certificateList = vaccinatedAppointments.map(appointment => {
+          const vaccineName = appointment.vaccineId?.name || 'Unknown Vaccine';
+          const issueDate = new Date(appointment.date);
+          const expiryDate = new Date(issueDate);
+          expiryDate.setFullYear(expiryDate.getFullYear() + 1);
+          return {
+            _id: appointment._id,
+            vaccineName,
+            vaccineType: appointment.vaccineId?.name || 'Standard',
+            doses: appointment.vaccineId?.doseRequired || 1,
+            completedDoses: appointment.vaccineId?.doseRequired || 1,
+            status: 'Fully Vaccinated',
+            issueDate: issueDate.toISOString().split('T')[0],
+            expiryDate: expiryDate.toISOString().split('T')[0],
+            certificateNumber: `VAC-${issueDate.getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+            issuedBy: 'Ministry of Health',
+            qrCode: 'https://via.placeholder.com/150',
+            hospital: appointment.hospitalId || 'Unknown Hospital',
+            vaccinationDate: appointment.date
+          };
+        });
+        setCertificates(certificateList);
+      } catch (error) {
+        console.error('Certificate fetch error:', error);
+        const status = error.response?.status;
+        if (status === 401 || status === 403) {
+          setNeedsAuth(true);
+          return;
+        }
+        toast.error('Failed to load certificates');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadCertificates();
+  }, []);
 
   const handleDownload = (certificate) => {
     if (!user) {
@@ -170,14 +169,6 @@ For verification, scan the QR code on your digital certificate.
       // ignore
     }
   }, [user, loading, certificates, location.search]);
-
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-  };
 
   if (loading) {
     return (

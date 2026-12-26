@@ -26,25 +26,24 @@ const AdminDashboard = () => {
   });
 
   useEffect(() => {
+    const fetchDashboardStats = async () => {
+      try {
+        const { data } = await api.get('/appointments/analytics');
+        setStats({
+          totalUsers: data.totalUsers || 0,
+          totalAppointments: data.upcomingAppointments?.length || 0,
+          totalVaccines: data.vaccines?.length || 0,
+          pendingAppointments: data.statusCounts?.find(s => s._id === 'pending')?.count || 0,
+        });
+      } catch (error) {
+        console.error('Failed to fetch dashboard stats:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchDashboardStats();
   }, []);
-
-  const fetchDashboardStats = async () => {
-    try {
-      setLoading(true);
-      const { data } = await api.get('/appointments/analytics');
-      setStats({
-        totalUsers: data.totalUsers || 0,
-        totalAppointments: data.upcomingAppointments?.length || 0,
-        totalVaccines: data.vaccines?.length || 0,
-        pendingAppointments: data.statusCounts?.find(s => s._id === 'pending')?.count || 0,
-      });
-    } catch (error) {
-      console.error('Failed to fetch dashboard stats:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // restrict non-admin access
   if (user?.role !== "admin") {

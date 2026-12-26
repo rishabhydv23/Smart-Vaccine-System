@@ -7,6 +7,9 @@ const connectDB = require('../config/db'); // Import the updated DB connection w
 const router = express.Router();
 
 const generateToken = (id, role) => {
+  if (!process.env.JWT_SECRET) {
+    throw new Error('JWT_SECRET environment variable is not configured');
+  }
   return jwt.sign({ id, role }, process.env.JWT_SECRET, { expiresIn: '7d' });
 };
 
@@ -24,7 +27,7 @@ const checkDbConnection = (req, res, next) => {
 // POST /api/auth/register
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, governmentId, role } = req.body;
+    const { name, email, password, governmentId } = req.body;
     
     // Normalize and validate email
     const normalizedEmail = normalizeEmail(email);
@@ -79,13 +82,13 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'User with this government ID already exists' });
     }
 
-    // Create user directly (no OTP email verification required)
+    // Create user directly (always assign 'user' role on public registration)
     const user = await User.create({
       name,
       email: normalizedEmail,
       password,
       governmentId,
-      role: role || 'user',
+      role: 'user',
       isEmailVerified: true
     });
 
@@ -188,9 +191,7 @@ router.post('/login', async (req, res) => {
     }
 
     // Find user with case-insensitive email lookup (only when DB is connected)
-    const user = await User.findOne({ 
-      email: { $regex: new RegExp(`^${normalizedEmail}$`, 'i') } 
-    });
+    const user = await User.findOne(createEmailQuery(normalizedEmail));
     
     if (!user) {
       console.log('❌ User not found:', sanitizeEmailForLogging(normalizedEmail));

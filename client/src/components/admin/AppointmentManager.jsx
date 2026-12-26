@@ -14,7 +14,17 @@ const AppointmentManager = () => {
     try {
       setLoading(true);
       setError("");
-      const { data } = await api.get("/appointments");
+      await loadAppointments();
+    } catch (err) {
+      console.error("Failed to fetch appointments:", err);
+      setError("Failed to load appointments. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadAppointments = async () => {
+    const { data } = await api.get("/appointments");
       
       // Define the specific appointments to remove
       const appointmentsToRemove = [
@@ -53,16 +63,19 @@ const AppointmentManager = () => {
       });
       
       setAppointments(filteredAppointments);
-    } catch (err) {
-      console.error("Failed to fetch appointments:", err);
-      setError("Failed to load appointments. Please try again.");
-    } finally {
-      setLoading(false);
-    }
   };
 
   useEffect(() => {
-    fetchAppointments();
+    let active = true;
+    loadAppointments()
+      .catch((err) => {
+        console.error("Failed to fetch appointments:", err);
+        if (active) setError("Failed to load appointments. Please try again.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
   }, []);
 
   const updateStatus = async (id, status) => {

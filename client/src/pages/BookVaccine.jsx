@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
-import { FiCheck, FiChevronRight, FiCalendar, FiMapPin, FiClock } from 'react-icons/fi';
+import { FiCheck, FiChevronRight, FiCalendar, FiMapPin, FiClock, FiNavigation, FiSearch } from 'react-icons/fi';
 import api from '../api/axios';
 import { useAuth } from '../context/AuthContext';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -20,14 +20,12 @@ const BookVaccine = () => {
   const [selectedTime, setSelectedTime] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [userLocation, setUserLocation] = useState(null);
+  const [locationLoading, setLocationLoading] = useState(false);
+  const [hospitalSearch, setHospitalSearch] = useState('');
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    fetchVaccines();
-    fetchHospitals();
-  }, []);
 
   const fetchVaccines = async () => {
     setVaccinesLoading(true);
@@ -109,6 +107,13 @@ const BookVaccine = () => {
     }
   };
 
+  useEffect(() => {
+    const loadInitial = async () => {
+      await Promise.all([fetchVaccines(), fetchHospitals()]);
+    };
+    loadInitial();
+  }, []);
+
   // Generate 30-minute time slots from 9:00 AM to 5:30 PM
   const generateTimeSlots = () => {
     const slots = [];
@@ -176,14 +181,16 @@ const BookVaccine = () => {
       if (action === 'preselect') {
         const vaccineId = params.get('vaccineId');
         const dateParam = params.get('date');
-        if (vaccineId && vaccines.length) {
-          const v = vaccines.find(vv => vv._id === vaccineId);
-          if (v) setSelectedVaccine(v);
-        }
-        if (dateParam) {
-          setSelectedDate(new Date(decodeURIComponent(dateParam)));
-        }
-        navigate('/book-vaccine', { replace: true });
+        Promise.resolve().then(() => {
+          if (vaccineId && vaccines.length) {
+            const v = vaccines.find(vv => vv._id === vaccineId);
+            if (v) setSelectedVaccine(v);
+          }
+          if (dateParam) {
+            setSelectedDate(new Date(decodeURIComponent(dateParam)));
+          }
+          navigate('/book-vaccine', { replace: true });
+        });
       }
 
       if (action === 'confirmBooking' && user && vaccines.length && hospitals.length) {
@@ -192,28 +199,111 @@ const BookVaccine = () => {
         const dateParam = params.get('date');
         const timeParam = params.get('time');
 
-        if (vaccineId) {
-          const v = vaccines.find(vv => vv._id === vaccineId);
-          if (v) setSelectedVaccine(v);
-        }
-        if (hospitalId) {
-          const h = hospitals.find(hh => hh._id === hospitalId);
-          if (h) setSelectedHospital(h);
-        }
-        if (dateParam) setSelectedDate(new Date(decodeURIComponent(dateParam)));
-        if (timeParam) setSelectedTime(timeParam);
+        Promise.resolve().then(() => {
+          if (vaccineId) {
+            const v = vaccines.find(vv => vv._id === vaccineId);
+            if (v) setSelectedVaccine(v);
+          }
+          if (hospitalId) {
+            const h = hospitals.find(hh => hh._id === hospitalId);
+            if (h) setSelectedHospital(h);
+          }
+          if (dateParam) setSelectedDate(new Date(decodeURIComponent(dateParam)));
+          if (timeParam) setSelectedTime(timeParam);
 
-        setShowConfirmModal(true);
-        setTimeout(() => {
-          handleConfirm();
-        }, 250);
+          setShowConfirmModal(true);
+          setTimeout(() => {
+            handleConfirm();
+          }, 250);
 
-        navigate('/book-vaccine', { replace: true });
+          navigate('/book-vaccine', { replace: true });
+        });
       }
     } catch (e) {
       // ignore
     }
   }, [location.search, vaccines, hospitals, user]);
+
+  const calculateDistanceKm = (lat1, lon1, lat2, lon2) => {
+    const toRad = (deg) => (deg * Math.PI) / 180;
+    const R = 6371;
+    const dLat = toRad(lat2 - lat1);
+    const dLon = toRad(lon2 - lon1);
+    const a =
+      Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  };
+
+  const handleUseMyLocation = () => {
+    if (!navigator.geolocation) {
+      toast.error('Geolocation is not supported by this browser.');
+      return;
+    }
+    setLocationLoading(true);
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const coords = {
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        };
+        setUserLocation(coords);
+        toast.success('Location accessed! Hospitals sorted by nearest distance.');
+        setLocationLoading(false);
+      },
+      (error) => {
+        console.error('Error getting location:', error);
+        toast.error('Unable to access your location. Please check permissions.');
+        setLocationLoading(false);
+      }
+    );
+  };
+
+  const handleGetDirections = (e, hospital) => {
+    e.stopPropagation();
+    if (!hospital.coordinates || hospital.coordinates.length < 2) {
+      const query = encodeURIComponent(`${hospital.location || hospital.name} ${hospital.city || ''}`);
+      window.open(`https://www.google.com/maps/search/?api=1&query=${query}`, '_blank');
+      return;
+    }
+    const [destLng, destLat] = hospital.coordinates;
+    const url = userLocation
+      ? `https://www.google.com/maps/dir/${userLocation.lat},${userLocation.lng}/${destLat},${destLng}`
+      : `https://www.google.com/maps/dir/?api=1&destination=${destLat},${destLng}`;
+    window.open(url, '_blank');
+  };
+
+  const displayedHospitals = React.useMemo(() => {
+    const query = hospitalSearch.trim().toLowerCase();
+    const withDistance = hospitals
+      .filter((h) => {
+        if (!query) return true;
+        return (
+          h.name?.toLowerCase().includes(query) ||
+          h.location?.toLowerCase().includes(query) ||
+          h.city?.toLowerCase().includes(query) ||
+          h.pinCode?.toLowerCase().includes(query)
+        );
+      })
+      .map((h) => {
+        if (userLocation && h.coordinates && h.coordinates.length >= 2) {
+          const dist = calculateDistanceKm(
+            userLocation.lat,
+            userLocation.lng,
+            h.coordinates[1],
+            h.coordinates[0]
+          );
+          return { ...h, distance: dist };
+        }
+        return h;
+      });
+
+    if (userLocation) {
+      withDistance.sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+    }
+    return withDistance;
+  }, [hospitals, hospitalSearch, userLocation]);
 
   const getAvailabilityColor = (availability) => {
     switch (availability) {
@@ -324,26 +414,90 @@ const BookVaccine = () => {
 
           {step === 2 && (
             <div>
-              <h2 className="text-xl font-semibold mb-4">Select a Hospital</h2>
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+                <div>
+                  <h2 className="text-xl font-semibold">Select a Hospital</h2>
+                  <p className="text-sm text-gray-500">
+                    {userLocation
+                      ? 'Showing hospitals sorted by distance from your location'
+                      : 'Use your location or search by city/PIN code to find nearby hospitals'}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleUseMyLocation}
+                  disabled={locationLoading}
+                  className="inline-flex items-center justify-center space-x-2 bg-teal-500 text-white px-4 py-2 rounded-lg hover:bg-teal-600 transition-colors disabled:bg-gray-300 disabled:cursor-not-allowed text-sm font-medium"
+                >
+                  <FiMapPin className="w-4 h-4" />
+                  <span>{locationLoading ? 'Getting Location...' : 'Use My Location'}</span>
+                </button>
+              </div>
+
+              <div className="relative mb-4">
+                <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <input
+                  type="text"
+                  value={hospitalSearch}
+                  onChange={(e) => setHospitalSearch(e.target.value)}
+                  placeholder="Search nearby hospital by name, city, address, or PIN code..."
+                  className="w-full pl-9 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
+                />
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {hospitals.map((hospital) => (
+                {displayedHospitals.map((hospital) => (
                   <div
                     key={hospital._id}
                     onClick={() => setSelectedHospital(hospital)}
-                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                    className={`p-4 border-2 rounded-lg cursor-pointer transition-all flex flex-col justify-between ${
                       selectedHospital?._id === hospital._id
                         ? 'border-teal-500 bg-teal-50'
                         : 'border-gray-200 hover:border-teal-300'
                     }`}
                   >
-                    <h3 className="font-semibold text-gray-900">{hospital.name}</h3>
-                    <p className="text-sm text-gray-600">{hospital.location}</p>
-                    <span className={`inline-block px-2 py-1 text-xs font-medium rounded-full mt-2 ${getAvailabilityColor(hospital.availability)}`}>
-                      {hospital.availability}
-                    </span>
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <h3 className="font-semibold text-gray-900">{hospital.name}</h3>
+                        <span className={`shrink-0 px-2 py-1 text-xs font-medium rounded-full ${getAvailabilityColor(hospital.availability)}`}>
+                          {hospital.availability}
+                        </span>
+                      </div>
+                      <p className="text-sm text-gray-600 mt-1">
+                        {hospital.location}
+                        {hospital.city ? `, ${hospital.city}` : ''}
+                        {hospital.pinCode ? ` - ${hospital.pinCode}` : ''}
+                      </p>
+                      {typeof hospital.distance === 'number' && (
+                        <p className="text-xs font-medium text-teal-700 mt-2 flex items-center gap-1">
+                          <FiMapPin className="w-3.5 h-3.5" />
+                          <span>{hospital.distance.toFixed(1)} km away</span>
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="mt-3 pt-3 border-t border-gray-100 flex items-center justify-between">
+                      <span className="text-xs text-gray-500">
+                        {selectedHospital?._id === hospital._id ? 'Selected' : 'Click to select'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => handleGetDirections(e, hospital)}
+                        className="inline-flex items-center space-x-1 text-xs font-medium text-teal-600 hover:text-teal-700"
+                      >
+                        <FiNavigation className="w-3.5 h-3.5" />
+                        <span>Get Directions</span>
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
+
+              {displayedHospitals.length === 0 && (
+                <p className="text-center text-sm text-gray-500 py-6">
+                  No hospitals matched your search.
+                </p>
+              )}
             </div>
           )}
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { FiUser, FiStar, FiMessageSquare, FiVideo, FiFilter } from 'react-icons/fi';
 import toast, { Toaster } from 'react-hot-toast';
@@ -8,7 +8,6 @@ import { useAuth } from '../context/AuthContext';
 const DoctorConsultation = () => {
   const { user } = useAuth();
   const [doctors, setDoctors] = useState([]);
-  const [filteredDoctors, setFilteredDoctors] = useState([]);
   const [filters, setFilters] = useState({
     specialization: '',
     consultationType: '',
@@ -21,13 +20,6 @@ const DoctorConsultation = () => {
   const [bookingTime, setBookingTime] = useState('09:00');
   const [showBookingModal, setShowBookingModal] = useState(false);
   const navigate = useNavigate();
-  useEffect(() => {
-    fetchDoctors();
-  }, []);
-
-  useEffect(() => {
-    applyFilters();
-  }, [doctors, filters]);
 
   const fetchDoctors = async () => {
     // In a real implementation, this would fetch from an API
@@ -76,7 +68,7 @@ const DoctorConsultation = () => {
     setDoctors(doctorsData);
   };
 
-  const applyFilters = () => {
+  const filteredDoctors = useMemo(() => {
     let filtered = doctors;
 
     if (filters.specialization) {
@@ -93,8 +85,17 @@ const DoctorConsultation = () => {
       filtered = filtered.filter(doctor => doctor.availability === filters.availability);
     }
 
-    setFilteredDoctors(filtered);
-  };
+    return filtered;
+  }, [doctors, filters]);
+
+  useEffect(() => {
+    let active = true;
+    const loadDoctors = async () => {
+      await fetchDoctors();
+    };
+    if (active) loadDoctors();
+    return () => { active = false; };
+  }, []);
 
   const handleBookConsultation = (doctor, type) => {
     setSelectedDoctor(doctor);
