@@ -164,6 +164,7 @@ const BookVaccine = () => {
       setSelectedHospital(null);
       setSelectedDate(null);
       setSelectedTime(null);
+      navigate('/appointments');
     } catch (error) {
       toast.error('Failed to book appointment');
     } finally {

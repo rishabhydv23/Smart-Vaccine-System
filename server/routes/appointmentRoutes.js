@@ -82,8 +82,8 @@ router.post('/', protect, async (req, res) => {
       throw createErr;
     }
 
-    // Return the created appointment with populated vaccine name for client convenience
-    const populatedAppointment = await Appointment.findById(appointment._id).populate('vaccineId', 'name');
+    // Return the created appointment with populated vaccine details for client convenience
+    const populatedAppointment = await Appointment.findById(appointment._id).populate('vaccineId', 'name location');
     res.status(201).json(populatedAppointment);
   } catch (err) {
     console.error(err);
@@ -95,7 +95,7 @@ router.post('/', protect, async (req, res) => {
 router.get('/my', protect, async (req, res) => {
   try {
     const appointments = await Appointment.find({ userId: req.user._id })
-      .populate('vaccineId', 'name')
+      .populate('vaccineId', 'name location')
       .sort({ date: -1 });
     res.json(appointments);
   } catch (err) {
